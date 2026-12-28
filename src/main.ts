@@ -125,3 +125,8 @@ document.addEventListener('visibilitychange', () => {
   mysterySet = today;
   render();
 });
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  // Without it the app still works online, so a failure needs no message.
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
