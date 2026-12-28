@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { advance, button, cached } from './helpers';
+import { advance, begin, button, cached } from './helpers';
 
 test('offline after one visit: every language, every theme, a whole rosary', async ({
   page,
@@ -14,7 +14,7 @@ test('offline after one visit: every language, every theme, a whole rosary', asy
   await cached(page);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('main h1')).toHaveText('Sign of the Cross');
+  await expect(button(page, 'Start')).toBeVisible();
 
   await button(page, 'Settings').click();
   for (const [theme, background] of [
@@ -25,13 +25,15 @@ test('offline after one visit: every language, every theme, a whole rosary', asy
     await page.getByRole('radio', { name: theme, exact: true }).click();
     await expect(page.locator('body')).toHaveCSS('background-color', background);
   }
+  await button(page, 'Close').click();
   await page.getByRole('radio', { name: 'Bahasa Indonesia' }).click();
-  await button(page, 'Tutup').click();
+  await expect(button(page, 'Mulai')).toBeVisible();
+  await begin(page);
 
   await advance(page, 85);
   await expect(page.locator('.context')).toHaveText('Penutup');
   await button(page, 'Selesai').click();
-  await expect(page.locator('.context')).toHaveText('Pembukaan');
+  await expect(button(page, 'Mulai')).toBeVisible();
 });
 
 test('an update waits until the app is closed', async ({ context }) => {
@@ -80,7 +82,7 @@ test('an update waits until the app is closed', async ({ context }) => {
       while (!registration.waiting) await new Promise((resolve) => setTimeout(resolve, 50));
     });
     await page.reload();
-    await expect(page.locator('main h1')).toBeVisible();
+    await expect(button(page, 'Start')).toBeVisible();
     await expect(page.locator(version)).toHaveCount(0);
 
     await page.close();

@@ -1,0 +1,17 @@
+.screen header h1 {
+  margin: 0;
+  /* Leaves room for the Settings button on narrow e-ink screens. */
+  font-size: 1em;
+}
+
+.start {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for the focus outline, which scrolling would cut off. */
+  margin: 0 -6px;
+  padding: 1rem 6px;
+}

@@ -1,11 +1,13 @@
 import type { PrayerActions } from './prayer';
 
 interface KeyActions extends PrayerActions {
+  /** False while no prayer is shown, so the keys keep their normal use. */
+  enabled: () => boolean;
   turnPage: (direction: 1 | -1) => boolean;
 }
 
 /** Keyboard control. E-reader page buttons usually arrive as these keys too. */
-export function listenForKeys({ next, back, turnPage }: KeyActions) {
+export function listenForKeys({ enabled, next, back, turnPage }: KeyActions) {
   // Page keys show the rest of a long prayer before leaving it.
   const actions: Record<string, () => void> = {
     ArrowRight: next,
@@ -15,6 +17,7 @@ export function listenForKeys({ next, back, turnPage }: KeyActions) {
     PageUp: () => turnPage(-1) || back(),
   };
   addEventListener('keydown', (event) => {
+    if (!enabled()) return;
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (document.querySelector('dialog[open]')) return;
     // Space already activates a focused button.

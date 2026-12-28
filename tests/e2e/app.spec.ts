@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { advance, assetNames, button, setSettings } from './helpers';
+import { expect, test, type Page } from '@playwright/test';
+import { advance, assetNames, begin, button, setSettings } from './helpers';
 
 const heading = 'main h1';
 
@@ -8,6 +8,7 @@ test.describe('loading', () => {
 
   test('light English loads nothing else', async ({ page }) => {
     await page.goto('/');
+    await begin(page);
     await expect(page.locator(heading)).toHaveText('Sign of the Cross');
     const names = await assetNames(page);
     expect(names).toEqual(expect.arrayContaining(['en', 'light', 'beads']));
@@ -17,6 +18,7 @@ test.describe('loading', () => {
   test('e-ink Indonesian loads no beads', async ({ page }) => {
     await setSettings(page, { locale: 'id', theme: 'eink' });
     await page.goto('/');
+    await begin(page);
     await expect(page.locator(heading)).toHaveText('Tanda Salib');
     await advance(page, 12);
     await expect(page.locator('.count')).toHaveText('3 / 10');
@@ -52,6 +54,7 @@ test('auto theme follows the device while open', async ({ page }) => {
 
 test('moves by tap, button and key', async ({ page }) => {
   await page.goto('/');
+  await begin(page);
   await expect(button(page, 'Back')).toBeHidden();
   await page.locator('main').tap();
   await expect(page.locator(heading)).toHaveText('Apostles’ Creed');
@@ -68,6 +71,7 @@ test('moves by tap, button and key', async ({ page }) => {
 
 test('settings: the two text toggles are independent and persist', async ({ page }) => {
   await page.goto('/');
+  await begin(page);
   await advance(page, 24); // Second decade, second Hail Mary.
   const text = page.locator('.text');
   const toggle = async (name: string) => {
@@ -97,6 +101,7 @@ test('settings: the two text toggles are independent and persist', async ({ page
 test('switching language keeps the place, even from Terpujilah', async ({ page }) => {
   await setSettings(page, { locale: 'id' });
   await page.goto('/');
+  await begin(page);
   await advance(page, 21);
   await expect(page.locator(heading)).toHaveText('Terpujilah');
   await button(page, 'Pengaturan').click();
@@ -109,25 +114,86 @@ test('switching language keeps the place, even from Terpujilah', async ({ page }
   await expect(page.locator(heading)).toHaveText('Glory Be');
 });
 
-test('choosing mysteries and starting again', async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2027, 0, 4, 12)); // A Monday.
-  await page.goto('/');
-  await expect(page.locator('.set')).toHaveText('Joyful Mysteries');
-  await button(page, 'Settings').click();
-  await page.getByRole('radio', { name: 'Glorious Mysteries' }).click();
-  await button(page, 'Close').click();
-  await advance(page, 7);
-  await expect(page.locator(heading)).toHaveText('The Resurrection');
-  await button(page, 'Settings').click();
-  await button(page, 'Start again').click();
-  await expect(page.locator('.set')).toHaveText('Joyful Mysteries');
-  await expect(page.locator(heading)).toHaveText('Sign of the Cross');
+test.describe('start screen', () => {
+  const radio = (page: Page, name: string) => page.getByRole('radio', { name });
+
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2027, 0, 4, 12)); // A Monday.
+    await page.goto('/');
+  });
+
+  test('suggests the mysteries of the day and uses the ones picked', async ({ page }) => {
+    await expect(radio(page, 'English')).toBeChecked();
+    await expect(radio(page, 'Joyful Mysteries')).toBeChecked();
+    await radio(page, 'Glorious Mysteries').click();
+    await begin(page);
+    await expect(page.locator('.set')).toHaveText('Glorious Mysteries');
+    await advance(page, 7);
+    await expect(page.locator(heading)).toHaveText('The Resurrection');
+  });
+
+  test('changes language at once and remembers it', async ({ page }) => {
+    await radio(page, 'Glorious Mysteries').click();
+    await radio(page, 'Bahasa Indonesia').click();
+    await expect(button(page, 'Mulai')).toBeVisible();
+    await expect(radio(page, 'Bahasa Indonesia')).toBeFocused();
+    await expect(radio(page, 'Peristiwa Mulia')).toBeChecked();
+    await page.reload();
+    await expect(button(page, 'Mulai')).toBeVisible();
+    await begin(page);
+    await expect(page.locator(heading)).toHaveText('Tanda Salib');
+  });
+
+  test('is skipped while a rosary is in progress', async ({ page }) => {
+    await begin(page);
+    await page.reload();
+    await expect(page.locator(heading)).toHaveText('Sign of the Cross');
+    await advance(page, 2);
+    await page.reload();
+    await expect(page.locator(heading)).toHaveText('Our Father');
+  });
+
+  test('returns after finishing or starting again', async ({ page }) => {
+    await radio(page, 'Glorious Mysteries').click();
+    await begin(page);
+    await advance(page, 79);
+    await button(page, 'Finish').click();
+    await expect(radio(page, 'Joyful Mysteries')).toBeChecked();
+    await begin(page);
+    await advance(page, 3);
+    await button(page, 'Settings').click();
+    await button(page, 'Start again').click();
+    await expect(button(page, 'Start')).toBeVisible();
+    await page.reload();
+    await expect(button(page, 'Start')).toBeVisible();
+  });
+
+  test('leaves the keys to its own controls', async ({ page }) => {
+    await radio(page, 'Joyful Mysteries').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(radio(page, 'Luminous Mysteries')).toBeChecked();
+    await expect(radio(page, 'Luminous Mysteries')).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(radio(page, 'Joyful Mysteries')).toBeChecked();
+    await page.keyboard.press('PageDown');
+    await expect(button(page, 'Start')).toBeVisible();
+  });
+
+  test('keeps its choices when settings are opened', async ({ page }) => {
+    await radio(page, 'Glorious Mysteries').click();
+    await button(page, 'Settings').click();
+    await page.getByRole('radio', { name: 'E-ink' }).click();
+    await button(page, 'Close').click();
+    await expect(radio(page, 'English')).toBeChecked();
+    await expect(radio(page, 'Glorious Mysteries')).toBeChecked();
+  });
 });
 
 test('page keys show all of a long prayer before moving on', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await setSettings(page, { theme: 'eink' });
   await page.goto('/');
+  await begin(page);
   await advance(page, 1);
   const main = page.locator('main');
   const atEnd = () =>
@@ -150,6 +216,14 @@ for (const locale of ['en', 'id']) {
     test(`${locale} ${theme}: every screen fits a small phone`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 568 });
       await setSettings(page, { locale, theme });
+      await page.goto('/');
+      const start = page.locator('.start');
+      await expect(start).toBeVisible();
+      expect(await start.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const settings = page.locator('header button');
+      expect(await settings.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await expect(page.locator('footer .next')).toBeInViewport({ ratio: 1 });
       for (const mysterySet of ['joyful', 'luminous', 'sorrowful', 'glorious']) {
         await page.goto('/');
         await page.evaluate(

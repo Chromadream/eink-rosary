@@ -2,6 +2,10 @@ import type { Page } from '@playwright/test';
 
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
+/** Leaves the start screen, in either language. */
+export const begin = (page: Page) =>
+  page.getByRole('button', { name: /^(Start|Mulai)$/ }).click();
+
 /** Moves forward by keyboard once the app is ready, without waiting on each screen. */
 export async function advance(page: Page, times: number) {
   await page.locator('main h1').waitFor();
