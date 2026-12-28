@@ -4,9 +4,18 @@ const url = 'http://localhost:4173';
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  use: { ...devices['Pixel 7'], baseURL: url },
+  fullyParallel: true,
+  workers: 4,
+  timeout: 20_000,
+  use: {
+    ...devices['Pixel 7'],
+    // The installed Chrome, so no separate browser download is needed.
+    channel: 'chrome',
+    baseURL: url,
+    locale: 'en-GB',
+  },
   webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
+    command: 'npx vite preview --port 4173 --strictPort',
     url,
   },
 });
