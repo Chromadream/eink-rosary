@@ -28,6 +28,9 @@ npm run build       # static site in dist/
 Host `dist/` on any static server, in any folder. Offline use needs HTTPS
 (`localhost` also works).
 
+Every push to `main` is tested, then deployed to GitHub Pages at
+<https://chromadream.github.io/eink-rosary/>.
+
 ## Structure
 
 - `src/core/`: prayer order, mysteries by day, saved data. No DOM, no text.
