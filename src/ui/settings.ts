@@ -74,6 +74,7 @@ function toggles(
 }
 
 export function openSettings(getModel: () => SettingsModel, actions: SettingsActions) {
+  if (document.querySelector('dialog[open]')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'settings';
 
@@ -116,7 +117,7 @@ export function openSettings(getModel: () => SettingsModel, actions: SettingsAct
         [AUTO, ...Object.keys(THEMES)].map(
           (id) => [id, ui.themes[id] ?? THEMES[id]?.label ?? id] as const,
         ),
-        settings.theme in THEMES ? settings.theme : AUTO,
+        Object.hasOwn(THEMES, settings.theme) ? settings.theme : AUTO,
         (theme) => void change({ theme }),
       ),
       toggles(
