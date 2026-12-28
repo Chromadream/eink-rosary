@@ -25,7 +25,8 @@ export default defineConfig({
         name: 'Rosary',
         short_name: 'Rosary',
         description: 'A minimal rosary that works offline.',
-        id: './',
+        // No id: it would resolve to the root of the host, which other apps may
+        // share. Browsers then use start_url, which is unique to this app.
         start_url: './',
         scope: './',
         display: 'standalone',
