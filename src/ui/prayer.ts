@@ -9,6 +9,7 @@ export interface PrayerView {
   mysterySet: MysterySet;
   steps: readonly Step[];
   index: number;
+  showText: { prayerText: boolean };
   /** Absent when the theme has no bead indicator. */
   drawBeads?: typeof drawBeads | undefined;
 }
@@ -23,7 +24,7 @@ export interface ScreenActions extends PrayerActions {
 }
 
 /** What to show for a step, as plain strings. */
-export function describeStep({ pack, mysterySet, steps, index }: PrayerView) {
+export function describeStep({ pack, mysterySet, steps, index, showText }: PrayerView) {
   const step = steps[index]!;
   const { ui } = pack;
   const mystery = pack.mysteries[mysterySet].titles[step.decade]!;
@@ -38,11 +39,12 @@ export function describeStep({ pack, mysterySet, steps, index }: PrayerView) {
   else if (step.section === 'opening' && step.id === 'hailMary') {
     context = pack.intentions[step.occurrence - 1] ?? context;
   }
+  const visible = step.id === 'hailMary' || showText.prayerText;
   return {
     context,
     title: prayer?.name ?? '',
     count: step.id === 'hailMary' ? `${step.occurrence} / ${step.total}` : '',
-    text: prayer?.text ?? '',
+    text: (visible && prayer?.text) || '',
   };
 }
 

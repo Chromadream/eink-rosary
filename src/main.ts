@@ -45,7 +45,7 @@ function render() {
   document.documentElement.lang = localeId;
   document.title = pack.ui.appName;
   const drawBeads = THEMES[themeId()]!.beads ? beads?.drawBeads : undefined;
-  screen.render({ pack, mysterySet, steps, index, drawBeads });
+  screen.render({ pack, mysterySet, steps, index, showText: settings, drawBeads });
 }
 
 /** Saves and shows the current place. */

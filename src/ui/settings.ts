@@ -56,6 +56,23 @@ function choices(
   return group;
 }
 
+function toggles(
+  legendText: string,
+  options: readonly (readonly [name: string, label: string, on: boolean])[],
+  onToggle: (name: string, on: boolean) => void,
+) {
+  const legend = document.createElement('legend');
+  legend.textContent = legendText;
+  const group = document.createElement('fieldset');
+  group.append(legend);
+  for (const [name, label, on] of options) {
+    const { node, input } = option('checkbox', name, label, on);
+    input.addEventListener('change', () => onToggle(name, input.checked));
+    group.append(node);
+  }
+  return group;
+}
+
 export function openSettings(getModel: () => SettingsModel, actions: SettingsActions) {
   const dialog = document.createElement('dialog');
   dialog.className = 'settings';
@@ -101,6 +118,11 @@ export function openSettings(getModel: () => SettingsModel, actions: SettingsAct
         ),
         settings.theme in THEMES ? settings.theme : AUTO,
         (theme) => void change({ theme }),
+      ),
+      toggles(
+        ui.text,
+        [['prayerText', ui.prayerText, settings.prayerText]],
+        (name, on) => void change({ [name]: on }),
       ),
       choices(
         'mysteries',

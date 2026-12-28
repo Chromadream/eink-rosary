@@ -31,6 +31,8 @@ export interface LocalePack {
     theme: string;
     /** Theme names by id. A theme missing here shows its own default label. */
     themes: Readonly<Record<string, string>>;
+    text: string;
+    prayerText: string;
     mysteries: string;
     restart: string;
   };

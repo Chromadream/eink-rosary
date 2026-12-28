@@ -25,7 +25,7 @@ it('starts with defaults and no progress', () => {
 });
 
 it('restores what it saved', () => {
-  const settings = { ...DEFAULT_SETTINGS, locale: 'id', theme: 'eink' };
+  const settings = { ...DEFAULT_SETTINGS, locale: 'id', theme: 'eink', prayerText: false };
   store.saveSettings(settings);
   store.saveProgress(progress);
   expect(store.loadSettings()).toEqual(settings);

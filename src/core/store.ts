@@ -5,6 +5,8 @@ export interface Settings {
   /** null until the user picks one; the app then follows the browser. */
   locale: string | null;
   theme: string;
+  /** Show the words of every prayer except the Hail Mary. */
+  prayerText: boolean;
 }
 
 export interface Progress {
@@ -12,7 +14,11 @@ export interface Progress {
   position: Position;
 }
 
-export const DEFAULT_SETTINGS: Settings = { locale: null, theme: 'auto' };
+export const DEFAULT_SETTINGS: Settings = {
+  locale: null,
+  theme: 'auto',
+  prayerText: true,
+};
 
 // index.html also reads the settings key, to set the first background colour.
 const SETTINGS_KEY = 'rosary.settings';
@@ -26,6 +32,8 @@ function parseSettings(raw: unknown): Settings {
   return {
     locale: typeof value.locale === 'string' ? value.locale : DEFAULT_SETTINGS.locale,
     theme: typeof value.theme === 'string' ? value.theme : DEFAULT_SETTINGS.theme,
+    prayerText:
+      typeof value.prayerText === 'boolean' ? value.prayerText : DEFAULT_SETTINGS.prayerText,
   };
 }
 

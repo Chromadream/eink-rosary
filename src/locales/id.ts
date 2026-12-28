@@ -167,6 +167,8 @@ Ya Allah, Putra-Mu yang tunggal telah memperoleh pahala penebusan bagi kami deng
     language: 'Bahasa',
     theme: 'Tema',
     themes: { auto: 'Ikuti perangkat', light: 'Terang', dark: 'Gelap', eink: 'E-ink' },
+    text: 'Teks',
+    prayerText: 'Tampilkan teks doa',
     mysteries: 'Peristiwa',
     restart: 'Mulai dari awal',
   },
