@@ -1,0 +1,15 @@
+/* Pure black on white, larger and heavier. Nothing animates, and no greys,
+   because e-ink screens dither them. */
+:root {
+  color-scheme: only light;
+  --bg: #ffffff;
+  --fg: #000000;
+  --muted: #000000;
+  --border: 2px solid #000000;
+  --size: 1.5rem;
+  --weight: 500;
+}
+
+button {
+  border-radius: 0;
+}

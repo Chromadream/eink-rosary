@@ -11,6 +11,7 @@ it('follows the device on auto and for unknown values', () => {
 
 it('keeps an explicit choice', () => {
   expect(resolveTheme('light', true)).toBe('light');
+  expect(resolveTheme('eink', true)).toBe('eink');
 });
 
 it.each(Object.keys(THEMES))('%s: registry background matches its stylesheet', (id) => {

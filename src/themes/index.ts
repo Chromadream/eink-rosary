@@ -1,4 +1,5 @@
 import dark from './dark.css?url';
+import eink from './eink.css?url';
 import light from './light.css?url';
 
 interface ThemeEntry {
@@ -13,6 +14,7 @@ interface ThemeEntry {
 export const THEMES: Readonly<Record<string, ThemeEntry>> = {
   light: { label: 'Light', href: light, background: '#fbf9f4' },
   dark: { label: 'Dark', href: dark, background: '#161513' },
+  eink: { label: 'E-ink', href: eink, background: '#ffffff' },
 };
 
 export const AUTO = 'auto';
