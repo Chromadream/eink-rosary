@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MYSTERY_SETS } from '../../src/core/mysteries';
-import { buildSteps } from '../../src/core/sequence';
+import { buildSteps, translateIndex } from '../../src/core/sequence';
 import { loadLocale, LOCALES, resolveLocale } from '../../src/locales';
 
 describe.each(Object.keys(LOCALES))('%s pack', (id) => {
@@ -29,7 +29,29 @@ it('has 80 steps in English', async () => {
   expect(buildSteps((await loadLocale('en')).form)).toHaveLength(80);
 });
 
+describe('Indonesian', () => {
+  it('has 86 steps, with Terpujilah after every Kemuliaan', async () => {
+    const steps = buildSteps((await loadLocale('id')).form);
+    expect(steps).toHaveLength(86);
+    steps.forEach((step, i) => {
+      expect(steps[i + 1]?.id === 'blessedBe', `step ${i + 1}`).toBe(step.id === 'gloryBe');
+    });
+  });
+
+  it('keeps the prayer when switching from English and back', async () => {
+    const en = buildSteps((await loadLocale('en')).form);
+    const id = buildSteps((await loadLocale('id')).form);
+    en.forEach((_, i) => {
+      expect(translateIndex(id, translateIndex(en, i, id), en)).toBe(i);
+    });
+  });
+});
+
 describe('resolveLocale', () => {
+  it.each(['id', 'id-ID', 'in-ID'])('recognises %s', (language) => {
+    expect(resolveLocale(null, ['fr', language, 'en'])).toBe('id');
+  });
+
   it('prefers a valid saved choice', () => {
     expect(resolveLocale('en', ['id'])).toBe('en');
   });

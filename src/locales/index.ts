@@ -11,6 +11,8 @@ interface LocaleEntry {
 /** To add a language, add its file and one entry here. */
 export const LOCALES: Readonly<Record<string, LocaleEntry>> = {
   en: { label: 'English', codes: ['en'], load: () => import('./en') },
+  // 'in' is the old code for Indonesian, still reported by some devices.
+  id: { label: 'Bahasa Indonesia', codes: ['id', 'in'], load: () => import('./id') },
 };
 
 export const FALLBACK_LOCALE = 'en';
