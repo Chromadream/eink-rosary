@@ -81,8 +81,10 @@ button:disabled {
 
 .prayer h1 {
   margin: 0.25rem 0;
-  font-size: 1.5em;
+  /* Shrinks on narrow screens, so long Indonesian words fit on one line. */
+  font-size: min(1.5em, 9vw);
   line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 .text {
