@@ -11,9 +11,9 @@ export default defineConfig({
   },
   plugins: [
     VitePWA({
-      // main.ts registers the worker, after the first prayer is on screen.
+      // update.ts registers the worker, after the first prayer is on screen.
       injectRegister: false,
-      // An update waits until the app is closed, so it never interrupts prayer.
+      // update.ts applies an update on the start screen, so it never interrupts prayer.
       registerType: 'prompt',
       workbox: {
         // Cache every language and theme; the page still loads only its own.

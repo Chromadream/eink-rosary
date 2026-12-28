@@ -7,6 +7,7 @@ import { applyTheme, resolveTheme, THEMES } from './themes';
 import { listenForKeys } from './ui/keys';
 import { createPrayerScreen } from './ui/prayer';
 import { createStartScreen } from './ui/start';
+import { watchForUpdates } from './update';
 
 const store = createStore(() => localStorage);
 const prefersDark = matchMedia('(prefers-color-scheme: dark)');
@@ -37,6 +38,9 @@ let index = progress ? Math.max(0, indexOf(steps, progress.position)) : 0;
 let started = progress !== null;
 /** Until the user picks mysteries, the start screen follows the calendar. */
 let picked = false;
+
+/** Whether a reload would go unnoticed. Picked mysteries are not saved. */
+const isIdle = () => !started && !picked && !document.querySelector('dialog[open]');
 
 const root = document.querySelector<HTMLElement>('#app')!;
 const prayerScreen = createPrayerScreen(root, {
@@ -81,6 +85,7 @@ function restart() {
   index = 0;
   mysterySet = mysteriesFor(new Date());
   update();
+  updates?.check();
 }
 
 function next() {
@@ -126,7 +131,7 @@ async function showSettings() {
   openSettings(() => ({ pack, settings, started }), {
     change: changeSettings,
     restart,
-    closed: () => {},
+    closed: () => updates?.apply(),
   });
 }
 
@@ -134,15 +139,15 @@ render();
 listenForKeys({ enabled: () => started, next, back, turnPage: prayerScreen.turnPage });
 prefersDark.addEventListener('change', () => void showTheme().then(render));
 
-// Left open overnight on the start screen: pick up the new day's mysteries.
+// After the first prayer is on screen, so the download does not delay it.
+const updates =
+  import.meta.env.PROD && 'serviceWorker' in navigator ? watchForUpdates(isIdle) : undefined;
+
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) updates?.check();
+  // Left open overnight on the start screen: pick up the new day's mysteries.
   const today = mysteriesFor(new Date());
   if (document.hidden || started || picked || mysterySet === today) return;
   mysterySet = today;
   render();
 });
-
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  // Without it the app still works online, so a failure needs no message.
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
-}

@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { advance, begin, button, cached } from './helpers';
 
 test('offline after one visit: every language, every theme, a whole rosary', async ({
@@ -36,7 +36,8 @@ test('offline after one visit: every language, every theme, a whole rosary', asy
   await expect(button(page, 'Mulai')).toBeVisible();
 });
 
-test('an update waits until the app is closed', async ({ context }) => {
+/** Serves a copy of the build that can be replaced by a second version. */
+async function serveBuild() {
   const root = mkdtempSync(join(tmpdir(), 'rosary-'));
   cpSync('dist', root, { recursive: true });
   const types: Record<string, string> = {
@@ -46,7 +47,7 @@ test('an update waits until the app is closed', async ({ context }) => {
   };
   // Served from a subfolder, which also checks that all URLs are relative.
   const server = createServer((request, response) => {
-    const path = request.url!.replace(/^\/app\//, '') || 'index.html';
+    const path = request.url!.replace(/^\/app\//, '').replace(/\?.*$/, '') || 'index.html';
     try {
       const body = readFileSync(join(root, path));
       response.setHeader('content-type', types[extname(path)] ?? 'application/octet-stream');
@@ -56,45 +57,75 @@ test('an update waits until the app is closed', async ({ context }) => {
     }
   });
   await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
-  const url = `http://localhost:${(server.address() as AddressInfo).port}/app/`;
-  const version = 'meta[name="test-version"]';
+  const edit = (file: string, from: string | RegExp, to: string) =>
+    writeFileSync(join(root, file), readFileSync(join(root, file), 'utf8').replace(from, to));
 
+  return {
+    url: `http://localhost:${(server.address() as AddressInfo).port}/app/`,
+    publish() {
+      edit('index.html', '<title>', '<meta name="test-version" /><title>');
+      edit('sw.js', /(url:"index\.html",revision:")\w+/, '$1new');
+    },
+    close() {
+      server.close();
+      rmSync(root, { recursive: true });
+    },
+  };
+}
+
+const newVersion = (page: Page) => page.locator('meta[name="test-version"]');
+
+/** What the browser reports when the user comes back to the app. */
+const returnToApp = (page: Page) =>
+  page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')));
+
+test('an update waits until the rosary is over', async ({ page }) => {
+  const site = await serveBuild();
   try {
-    const page = await context.newPage();
-    await page.goto(url);
+    await page.goto(site.url);
     await cached(page);
+    await begin(page);
+    await advance(page, 3);
+    const context = await page.locator('main').innerText();
 
-    // Publish a second build.
-    const html = join(root, 'index.html');
-    const worker = join(root, 'sw.js');
-    writeFileSync(
-      html,
-      readFileSync(html, 'utf8').replace('<title>', '<meta name="test-version" /><title>'),
+    site.publish();
+    await returnToApp(page);
+    await page.waitForFunction(
+      async () => !!(await navigator.serviceWorker.getRegistration())?.waiting,
     );
-    writeFileSync(
-      worker,
-      readFileSync(worker, 'utf8').replace(/(url:"index\.html",revision:")\w+/, '$1new'),
-    );
-
-    await page.evaluate(async () => {
-      const registration = (await navigator.serviceWorker.getRegistration())!;
-      await registration.update();
-      while (!registration.waiting) await new Promise((resolve) => setTimeout(resolve, 50));
-    });
+    await returnToApp(page);
     await page.reload();
-    await expect(button(page, 'Start')).toBeVisible();
-    await expect(page.locator(version)).toHaveCount(0);
+    await expect(page.locator('main')).toHaveText(context, { useInnerText: true });
+    await expect(newVersion(page)).toHaveCount(0);
 
-    await page.close();
-    await expect(async () => {
-      const reopened = await context.newPage();
-      await reopened.goto(url);
-      const count = await reopened.locator(version).count();
-      await reopened.close();
-      expect(count).toBe(1);
-    }).toPass({ timeout: 8000 });
+    await button(page, 'Settings').click();
+    await button(page, 'Start again').click();
+    await expect(newVersion(page)).toHaveCount(1);
+    await expect(button(page, 'Start')).toBeVisible();
   } finally {
-    server.close();
-    rmSync(root, { recursive: true });
+    site.close();
+  }
+});
+
+test('an update is applied on the start screen, but the first visit does not reload', async ({
+  page,
+}) => {
+  const site = await serveBuild();
+  let loads = 0;
+  page.on('load', () => loads++);
+  try {
+    await page.goto(site.url);
+    await cached(page);
+    await page.waitForTimeout(500);
+    expect(loads).toBe(1);
+
+    site.publish();
+    await returnToApp(page);
+    await expect(newVersion(page)).toHaveCount(1);
+    await expect(button(page, 'Start')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(loads).toBe(2);
+  } finally {
+    site.close();
   }
 });
