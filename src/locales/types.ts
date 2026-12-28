@@ -33,6 +33,7 @@ export interface LocalePack {
     themes: Readonly<Record<string, string>>;
     text: string;
     prayerText: string;
+    hailMaryText: string;
     mysteries: string;
     restart: string;
   };

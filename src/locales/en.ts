@@ -174,6 +174,7 @@ O God, whose only begotten Son, by His life, death and resurrection, has purchas
     themes: { auto: 'Match device', light: 'Light', dark: 'Dark', eink: 'E-ink' },
     text: 'Text',
     prayerText: 'Show prayer text',
+    hailMaryText: 'Show Hail Mary text',
     mysteries: 'Mysteries',
     restart: 'Start again',
   },

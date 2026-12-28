@@ -121,7 +121,10 @@ export function openSettings(getModel: () => SettingsModel, actions: SettingsAct
       ),
       toggles(
         ui.text,
-        [['prayerText', ui.prayerText, settings.prayerText]],
+        [
+          ['prayerText', ui.prayerText, settings.prayerText],
+          ['hailMaryText', ui.hailMaryText, settings.hailMaryText],
+        ],
         (name, on) => void change({ [name]: on }),
       ),
       choices(

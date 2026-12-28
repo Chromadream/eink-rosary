@@ -7,6 +7,8 @@ export interface Settings {
   theme: string;
   /** Show the words of every prayer except the Hail Mary. */
   prayerText: boolean;
+  /** Show the words of the Hail Mary. */
+  hailMaryText: boolean;
 }
 
 export interface Progress {
@@ -18,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
   locale: null,
   theme: 'auto',
   prayerText: true,
+  hailMaryText: true,
 };
 
 // index.html also reads the settings key, to set the first background colour.
@@ -34,6 +37,8 @@ function parseSettings(raw: unknown): Settings {
     theme: typeof value.theme === 'string' ? value.theme : DEFAULT_SETTINGS.theme,
     prayerText:
       typeof value.prayerText === 'boolean' ? value.prayerText : DEFAULT_SETTINGS.prayerText,
+    hailMaryText:
+      typeof value.hailMaryText === 'boolean' ? value.hailMaryText : DEFAULT_SETTINGS.hailMaryText,
   };
 }
 

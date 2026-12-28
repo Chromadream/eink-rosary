@@ -169,6 +169,7 @@ Ya Allah, Putra-Mu yang tunggal telah memperoleh pahala penebusan bagi kami deng
     themes: { auto: 'Ikuti perangkat', light: 'Terang', dark: 'Gelap', eink: 'E-ink' },
     text: 'Teks',
     prayerText: 'Tampilkan teks doa',
+    hailMaryText: 'Tampilkan teks Salam Maria',
     mysteries: 'Peristiwa',
     restart: 'Mulai dari awal',
   },

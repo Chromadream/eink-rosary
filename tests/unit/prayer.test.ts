@@ -4,7 +4,7 @@ import pack from '../../src/locales/en';
 import { describeStep } from '../../src/ui/prayer';
 
 const steps = buildSteps(pack.form);
-const at = (index: number, showText = { prayerText: true }) =>
+const at = (index: number, showText = { prayerText: true, hailMaryText: true }) =>
   describeStep({ pack, mysterySet: 'joyful', steps, index, showText });
 
 it('names the section in the opening and closing', () => {
@@ -25,11 +25,17 @@ it('announces the mystery and keeps it in view through the decade', () => {
   });
 });
 
-it('hides only the words of other prayers when prayer text is off', () => {
+it.each([
+  [true, true],
+  [true, false],
+  [false, true],
+  [false, false],
+])('prayer text %s, Hail Mary text %s: hides only those words', (prayerText, hailMaryText) => {
   steps.forEach((step, i) => {
-    const on = at(i);
-    const off = at(i, { prayerText: false });
-    if (step.id === 'hailMary' || step.id === 'mystery') expect(off).toEqual(on);
-    else expect(off).toEqual({ ...on, text: '' });
+    const all = at(i);
+    const shown = at(i, { prayerText, hailMaryText });
+    const visible = step.id === 'hailMary' ? hailMaryText : prayerText;
+    if (step.id === 'mystery' || visible) expect(shown).toEqual(all);
+    else expect(shown).toEqual({ ...all, text: '' });
   });
 });

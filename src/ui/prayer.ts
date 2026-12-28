@@ -9,7 +9,7 @@ export interface PrayerView {
   mysterySet: MysterySet;
   steps: readonly Step[];
   index: number;
-  showText: { prayerText: boolean };
+  showText: { prayerText: boolean; hailMaryText: boolean };
   /** Absent when the theme has no bead indicator. */
   drawBeads?: typeof drawBeads | undefined;
 }
@@ -39,7 +39,7 @@ export function describeStep({ pack, mysterySet, steps, index, showText }: Praye
   else if (step.section === 'opening' && step.id === 'hailMary') {
     context = pack.intentions[step.occurrence - 1] ?? context;
   }
-  const visible = step.id === 'hailMary' || showText.prayerText;
+  const visible = step.id === 'hailMary' ? showText.hailMaryText : showText.prayerText;
   return {
     context,
     title: prayer?.name ?? '',
