@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   // Relative URLs, so the build runs from any folder on a static host.
@@ -8,4 +9,30 @@ export default defineConfig({
     // Keep small theme files as files: inlining would load all of them.
     assetsInlineLimit: 0,
   },
+  plugins: [
+    VitePWA({
+      injectRegister: false,
+      manifest: {
+        name: 'Rosary',
+        short_name: 'Rosary',
+        description: 'A minimal rosary that works offline.',
+        id: './',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        background_color: '#ffffff',
+        theme_color: '#ffffff',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: 'icons/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+    }),
+  ],
 });
