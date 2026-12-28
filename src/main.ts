@@ -115,7 +115,7 @@ async function showSettings() {
 }
 
 render();
-listenForKeys({ next, back });
+listenForKeys({ next, back, turnPage: screen.turnPage });
 prefersDark.addEventListener('change', () => void showTheme().then(render));
 
 // Left open overnight without starting: pick up the new day's mysteries.

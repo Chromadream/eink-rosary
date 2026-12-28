@@ -92,6 +92,16 @@ button:disabled {
   white-space: pre-line;
 }
 
+/* Reserved in every state, so nothing moves when the line appears. */
+.screen footer {
+  padding-top: 0.75rem;
+  border-top: 2px solid transparent;
+}
+
+.screen footer.more {
+  border-top-color: var(--fg, #000);
+}
+
 footer .next {
   flex: 1;
 }

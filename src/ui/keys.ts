@@ -1,20 +1,25 @@
 import type { PrayerActions } from './prayer';
 
-const NEXT = ['ArrowRight', 'PageDown', ' '];
-const BACK = ['ArrowLeft', 'PageUp'];
+interface KeyActions extends PrayerActions {
+  turnPage: (direction: 1 | -1) => boolean;
+}
 
 /** Keyboard control. E-reader page buttons usually arrive as these keys too. */
-export function listenForKeys(actions: PrayerActions) {
+export function listenForKeys({ next, back, turnPage }: KeyActions) {
+  // Page keys show the rest of a long prayer before leaving it.
+  const actions: Record<string, () => void> = {
+    ArrowRight: next,
+    ArrowLeft: back,
+    PageDown: () => turnPage(1) || next(),
+    ' ': () => turnPage(1) || next(),
+    PageUp: () => turnPage(-1) || back(),
+  };
   addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (document.querySelector('dialog[open]')) return;
     // Space already activates a focused button.
     if (event.key === ' ' && event.target instanceof HTMLButtonElement) return;
-    const action = NEXT.includes(event.key)
-      ? actions.next
-      : BACK.includes(event.key)
-        ? actions.back
-        : null;
+    const action = Object.hasOwn(actions, event.key) ? actions[event.key] : undefined;
     if (!action) return;
     event.preventDefault();
     action();

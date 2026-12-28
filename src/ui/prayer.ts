@@ -85,12 +85,25 @@ export function createPrayerScreen(root: HTMLElement, actions: ScreenActions) {
     if (getSelection()?.isCollapsed ?? true) actions.next();
   });
 
+  const hasMore = () => prayer.scrollTop + prayer.clientHeight < prayer.scrollHeight - 1;
+  /** Marks the footer while part of the prayer is still below it. */
+  const showMore = () => footer.classList.toggle('more', hasMore());
+  prayer.addEventListener('scroll', showMore, { passive: true });
+  addEventListener('resize', showMore);
+
   const setText = (node: HTMLElement, value = '') => {
     node.textContent = value;
     node.hidden = value === '';
   };
 
   return {
+    /** Scrolls a long prayer by a page. False if there is nothing left to show. */
+    turnPage(direction: 1 | -1): boolean {
+      if (direction === 1 ? !hasMore() : prayer.scrollTop <= 0) return false;
+      // Keep a little of the previous page in view.
+      prayer.scrollBy(0, direction * prayer.clientHeight * 0.85);
+      return true;
+    },
     render(view: PrayerView) {
       const { pack, mysterySet, steps, index } = view;
       const shown = describeStep(view);
@@ -108,6 +121,7 @@ export function createPrayerScreen(root: HTMLElement, actions: ScreenActions) {
       prayer.scrollTop = 0;
       // Attached on first render, so an empty screen is never drawn.
       if (!screen.isConnected) root.replaceChildren(screen);
+      showMore();
     },
   };
 }
