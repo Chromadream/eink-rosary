@@ -5,12 +5,15 @@ and Indonesian. After the first visit it works fully offline.
 
 ## Use
 
+- The start screen sets the language and the mysteries, with those of the day already
+  chosen. It appears whenever no rosary is in progress.
 - Tap the prayer or **Next** to move on, **Back** to return. Your place is saved.
 - Keys: Right/Left arrows, Space, and Page Up/Page Down. Page keys show the rest
   of a long prayer before moving on. A line above the buttons means there is more
   text below.
-- **Settings:** language, theme, mysteries, and two separate switches for the
-  words of the prayers and the words of the Hail Mary.
+- **Settings:** theme, and two separate switches for the words of the prayers and
+  the words of the Hail Mary. **Start again** returns to the start screen, to change
+  the language or the mysteries. Your place is then lost.
 - On an e-ink device, choose the **E-ink** theme. Browsers cannot detect e-ink.
 
 ## Develop
