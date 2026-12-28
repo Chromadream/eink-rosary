@@ -1,6 +1,6 @@
 import './ui/base.css';
 import { mysteriesFor, type MysterySet } from './core/mysteries';
-import { buildSteps, indexOf, translateIndex } from './core/sequence';
+import { buildSteps, indexOf } from './core/sequence';
 import { createStore, type Settings } from './core/store';
 import { loadLocale, resolveLocale } from './locales';
 import { applyTheme, resolveTheme, THEMES } from './themes';
@@ -98,12 +98,10 @@ function chooseMysteries(set: MysterySet) {
   update();
 }
 
+/** Only offered on the start screen, so there is no place to carry over. */
 async function changeLocale(id: string) {
-  const newPack = await loadLocale(id);
-  const newSteps = buildSteps(newPack.form);
-  index = translateIndex(steps, index, newSteps);
-  pack = newPack;
-  steps = newSteps;
+  pack = await loadLocale(id);
+  steps = buildSteps(pack.form);
   localeId = id;
 }
 
@@ -125,9 +123,8 @@ async function changeSettings(patch: Partial<Settings>) {
 
 async function showSettings() {
   const { openSettings } = await import('./ui/settings');
-  openSettings(() => ({ pack, localeId, settings, mysterySet }), {
+  openSettings(() => ({ pack, settings, started }), {
     change: changeSettings,
-    chooseMysteries,
     restart,
   });
 }

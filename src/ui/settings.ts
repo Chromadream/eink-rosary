@@ -1,21 +1,18 @@
 import './settings.css';
-import { MYSTERY_SETS, type MysterySet } from '../core/mysteries';
 import type { Settings } from '../core/store';
-import { LOCALES } from '../locales';
 import type { LocalePack } from '../locales/types';
 import { AUTO, THEMES } from '../themes';
 import { button, choices, keepFocus, toggles } from './controls';
 
 export interface SettingsModel {
   pack: LocalePack;
-  localeId: string;
   settings: Settings;
-  mysterySet: MysterySet;
+  /** Whether a rosary is in progress, so there is something to start again. */
+  started: boolean;
 }
 
 export interface SettingsActions {
   change: (patch: Partial<Settings>) => Promise<void>;
-  chooseMysteries: (set: MysterySet) => void;
   restart: () => void;
 }
 
@@ -24,14 +21,14 @@ export function openSettings(getModel: () => SettingsModel, actions: SettingsAct
   const dialog = document.createElement('dialog');
   dialog.className = 'settings';
 
-  /** Applies a change, then redraws: labels and fallbacks may have changed. */
+  /** Applies a change, then redraws to match. */
   const change = async (patch: Partial<Settings>) => {
     await actions.change(patch);
     draw();
   };
 
   function draw() {
-    const { pack, localeId, settings, mysterySet } = getModel();
+    const { pack, settings, started } = getModel();
     const { ui } = pack;
 
     const title = document.createElement('h1');
@@ -49,13 +46,6 @@ export function openSettings(getModel: () => SettingsModel, actions: SettingsAct
     screen.append(
       header,
       choices(
-        'locale',
-        ui.language,
-        Object.entries(LOCALES).map(([id, { label }]) => [id, label] as const),
-        localeId,
-        (locale) => void change({ locale }),
-      ),
-      choices(
         'theme',
         ui.theme,
         [AUTO, ...Object.keys(THEMES)].map(
@@ -72,18 +62,15 @@ export function openSettings(getModel: () => SettingsModel, actions: SettingsAct
         ],
         (name, on) => void change({ [name]: on }),
       ),
-      choices(
-        'mysteries',
-        ui.mysteries,
-        MYSTERY_SETS.map((set) => [set, pack.mysteries[set].name] as const),
-        mysterySet,
-        (set) => actions.chooseMysteries(set as MysterySet),
-      ),
-      button(ui.restart, () => {
-        actions.restart();
-        dialog.close();
-      }),
     );
+    if (started) {
+      screen.append(
+        button(ui.restart, () => {
+          actions.restart();
+          dialog.close();
+        }),
+      );
+    }
     const { scrollTop } = dialog;
     keepFocus(dialog, () => dialog.replaceChildren(screen));
     dialog.scrollTop = scrollTop;

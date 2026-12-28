@@ -98,22 +98,6 @@ test('settings: the two text toggles are independent and persist', async ({ page
   await expect(text).toBeVisible();
 });
 
-test('switching language keeps the place, even from Terpujilah', async ({ page }) => {
-  await setSettings(page, { locale: 'id' });
-  await page.goto('/');
-  await begin(page);
-  await advance(page, 21);
-  await expect(page.locator(heading)).toHaveText('Terpujilah');
-  await button(page, 'Pengaturan').click();
-  await page.getByRole('radio', { name: 'English' }).click();
-  await expect(page.getByRole('radio', { name: 'English' })).toBeFocused();
-  await button(page, 'Close').click();
-  await expect(page.locator(heading)).toHaveText('Glory Be');
-  await expect(page.locator('.context')).toContainText('1. ');
-  await page.reload();
-  await expect(page.locator(heading)).toHaveText('Glory Be');
-});
-
 test.describe('start screen', () => {
   const radio = (page: Page, name: string) => page.getByRole('radio', { name });
 
@@ -177,6 +161,18 @@ test.describe('start screen', () => {
     await expect(radio(page, 'Joyful Mysteries')).toBeChecked();
     await page.keyboard.press('PageDown');
     await expect(button(page, 'Start')).toBeVisible();
+  });
+
+  test('is the only place for language and mysteries', async ({ page }) => {
+    const settings = page.getByRole('dialog');
+    await button(page, 'Settings').click();
+    await expect(settings.getByRole('group')).toHaveCount(2); // Theme and text.
+    await expect(button(page, 'Start again')).toBeHidden();
+    await button(page, 'Close').click();
+    await begin(page);
+    await button(page, 'Settings').click();
+    await expect(settings.getByRole('group')).toHaveCount(2);
+    await expect(button(page, 'Start again')).toBeVisible();
   });
 
   test('keeps its choices when settings are opened', async ({ page }) => {
