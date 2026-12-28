@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MYSTERY_SETS } from '../../src/core/mysteries';
-import { buildSteps, translateIndex } from '../../src/core/sequence';
+import { buildSteps } from '../../src/core/sequence';
 import { loadLocale, LOCALES, resolveLocale } from '../../src/locales';
 
 describe.each(Object.keys(LOCALES))('%s pack', (id) => {
@@ -35,14 +35,6 @@ describe('Indonesian', () => {
     expect(steps).toHaveLength(86);
     steps.forEach((step, i) => {
       expect(steps[i + 1]?.id === 'blessedBe', `step ${i + 1}`).toBe(step.id === 'gloryBe');
-    });
-  });
-
-  it('keeps the prayer when switching from English and back', async () => {
-    const en = buildSteps((await loadLocale('en')).form);
-    const id = buildSteps((await loadLocale('id')).form);
-    en.forEach((_, i) => {
-      expect(translateIndex(id, translateIndex(en, i, id), en)).toBe(i);
     });
   });
 });

@@ -31,19 +31,6 @@ export function indexOf(steps: readonly Step[], position: Position): number {
   );
 }
 
-/**
- * The matching index in another prayer form. When the other form lacks the
- * current prayer, this is the nearest earlier prayer that both forms have.
- */
-export function translateIndex(from: readonly Step[], index: number, to: readonly Step[]): number {
-  for (let i = index; i >= 0; i--) {
-    const step = from[i];
-    const match = step ? indexOf(to, step) : -1;
-    if (match !== -1) return match;
-  }
-  return 0;
-}
-
 /** Hail Marys reached so far in the current section or decade. */
 export function beadProgress(
   steps: readonly Step[],
