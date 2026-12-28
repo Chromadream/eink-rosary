@@ -55,5 +55,5 @@ The unit tests check every registered language and theme.
 ## Prayer texts
 
 Each text has its source noted next to it in `src/locales/`. The Indonesian texts
-follow eKatolik, with *Terpujilah* added after every *Kemuliaan*. No reuse terms
-were found for them, so check permission before publishing this app.
+are the wording in general use, which has no clear attribution. They were copied
+from eKatolik, with *Terpujilah* added after every *Kemuliaan*.
