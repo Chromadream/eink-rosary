@@ -2,7 +2,8 @@ import type { LocalePack } from './types';
 
 // Prayers, mystery titles and order: https://ekatolik.com/doa-rosario
 // Spelling is kept as published there, including both "Putera" and "Putra".
-// Terpujilah is not part of that page; its source is noted below.
+// Terpujilah and the opening greetings are not part of that page; their source is
+// noted below.
 const pack: LocalePack = {
   form: {
     opening: [
@@ -153,7 +154,12 @@ Ya Allah, Putra-Mu yang tunggal telah memperoleh pahala penebusan bagi kami deng
       ],
     },
   },
-  intentions: ['Mohon iman', 'Mohon harapan', 'Mohon kasih'],
+  // https://www.liputan6.com/hot/read/5337589/panduan-doa-rosario-lengkap-dengan-doa-permohonan-simak-juga-peristiwa-pentingnya
+  greetings: [
+    'Salam, Putri Allah Bapa,',
+    'Salam, Bunda Allah Putra,',
+    'Salam, Mempelai Allah Roh Kudus,',
+  ],
   ui: {
     appName: 'Rosario',
     opening: 'Pembukaan',

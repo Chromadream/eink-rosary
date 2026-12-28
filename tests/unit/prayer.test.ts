@@ -1,6 +1,7 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { buildSteps } from '../../src/core/sequence';
 import pack from '../../src/locales/en';
+import indonesian from '../../src/locales/id';
 import { describeStep } from '../../src/ui/prayer';
 
 const steps = buildSteps(pack.form);
@@ -37,5 +38,40 @@ it.each([
     const visible = step.id === 'hailMary' ? hailMaryText : prayerText;
     if (step.id === 'mystery' || visible) expect(shown).toEqual(all);
     else expect(shown).toEqual({ ...all, text: '' });
+  });
+});
+
+describe('Indonesian Hail Marys', () => {
+  const steps = buildSteps(indonesian.form);
+  const hailMarys = (section: 'opening' | 'decade', hailMaryText = true) =>
+    steps.flatMap((step, index) =>
+      step.section === section && step.id === 'hailMary'
+        ? [
+            describeStep({
+              pack: indonesian,
+              mysterySet: 'joyful',
+              steps,
+              index,
+              showText: { prayerText: true, hailMaryText },
+            }),
+          ]
+        : [],
+    );
+  const words = indonesian.prayers.hailMary!.text;
+
+  it('begins the three opening ones with their greetings', () => {
+    expect(hailMarys('opening').map(({ context, text }) => [context, text])).toEqual([
+      ['Pembukaan', `Salam, Putri Allah Bapa,\n${words}`],
+      ['Pembukaan', `Salam, Bunda Allah Putra,\n${words}`],
+      ['Pembukaan', `Salam, Mempelai Allah Roh Kudus,\n${words}`],
+    ]);
+  });
+
+  it('has no greeting in the decades', () => {
+    expect(new Set(hailMarys('decade').map(({ text }) => text))).toEqual(new Set([words]));
+  });
+
+  it('hides the greeting with the words', () => {
+    expect(hailMarys('opening', false).map(({ text }) => text)).toEqual(['', '', '']);
   });
 });
