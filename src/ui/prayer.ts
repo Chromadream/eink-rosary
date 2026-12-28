@@ -1,13 +1,16 @@
 import type { MysterySet } from '../core/mysteries';
-import { DECADES } from '../core/sequence';
+import { beadProgress, DECADES } from '../core/sequence';
 import type { Step } from '../core/types';
 import type { LocalePack } from '../locales/types';
+import type { drawBeads } from './beads';
 
 export interface PrayerView {
   pack: LocalePack;
   mysterySet: MysterySet;
   steps: readonly Step[];
   index: number;
+  /** Absent when the theme has no bead indicator. */
+  drawBeads?: typeof drawBeads | undefined;
 }
 
 export interface PrayerActions {
@@ -50,6 +53,8 @@ export function createPrayerScreen(root: HTMLElement, actions: PrayerActions) {
   const context = element('p', 'context');
   const title = element('h1', 'title');
   const count = element('p', 'count');
+  const beads = element('div', 'beads');
+  beads.setAttribute('aria-hidden', 'true');
   const text = element('p', 'text');
   const back = element('button', 'back');
   const next = element('button', 'next');
@@ -58,7 +63,7 @@ export function createPrayerScreen(root: HTMLElement, actions: PrayerActions) {
   header.append(set);
   const prayer = element('main', 'prayer');
   prayer.setAttribute('aria-live', 'polite');
-  prayer.append(context, title, count, text);
+  prayer.append(context, title, count, beads, text);
   const footer = document.createElement('footer');
   footer.append(back, next);
   const screen = element('div', 'screen');
@@ -85,6 +90,8 @@ export function createPrayerScreen(root: HTMLElement, actions: PrayerActions) {
       setText(title, shown.title);
       setText(count, shown.count);
       setText(text, shown.text);
+      if (view.drawBeads) view.drawBeads(beads, beadProgress(steps, index));
+      else beads.hidden = true;
       back.textContent = pack.ui.back;
       back.disabled = index === 0;
       next.textContent = index === steps.length - 1 ? pack.ui.finish : pack.ui.next;

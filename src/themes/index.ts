@@ -8,13 +8,15 @@ interface ThemeEntry {
   href: string;
   /** Matches --bg; colours the browser and system bars. */
   background: string;
+  /** Whether to load and show the bead indicator. */
+  beads: boolean;
 }
 
 /** To add a theme, add its file and one entry here. Only the active file loads. */
 export const THEMES: Readonly<Record<string, ThemeEntry>> = {
-  light: { label: 'Light', href: light, background: '#fbf9f4' },
-  dark: { label: 'Dark', href: dark, background: '#161513' },
-  eink: { label: 'E-ink', href: eink, background: '#ffffff' },
+  light: { label: 'Light', href: light, background: '#fbf9f4', beads: true },
+  dark: { label: 'Dark', href: dark, background: '#161513', beads: true },
+  eink: { label: 'E-ink', href: eink, background: '#ffffff', beads: false },
 };
 
 export const AUTO = 'auto';

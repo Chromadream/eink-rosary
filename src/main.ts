@@ -3,7 +3,7 @@ import { mysteriesFor } from './core/mysteries';
 import { buildSteps, indexOf } from './core/sequence';
 import { createStore } from './core/store';
 import { loadLocale, resolveLocale } from './locales';
-import { applyTheme, resolveTheme } from './themes';
+import { applyTheme, resolveTheme, THEMES } from './themes';
 import { listenForKeys } from './ui/keys';
 import { createPrayerScreen } from './ui/prayer';
 
@@ -13,7 +13,19 @@ const progress = store.loadProgress();
 
 const localeId = resolveLocale(settings.locale, navigator.languages);
 const prefersDark = matchMedia('(prefers-color-scheme: dark)');
-const showTheme = () => applyTheme(resolveTheme(settings.theme, prefersDark.matches));
+const themeId = () => resolveTheme(settings.theme, prefersDark.matches);
+let beads: typeof import('./ui/beads') | undefined;
+
+async function showTheme() {
+  const id = themeId();
+  const [module] = await Promise.all([
+    // Optional decoration: carry on without it if it cannot be loaded.
+    THEMES[id]!.beads ? import('./ui/beads').catch(() => undefined) : undefined,
+    applyTheme(id),
+  ]);
+  beads ??= module;
+}
+
 const [pack] = await Promise.all([loadLocale(localeId), showTheme()]);
 const steps = buildSteps(pack.form);
 
@@ -27,7 +39,8 @@ const screen = createPrayerScreen(document.querySelector<HTMLElement>('#app')!, 
 function render() {
   document.documentElement.lang = localeId;
   document.title = pack.ui.appName;
-  screen.render({ pack, mysterySet, steps, index });
+  const drawBeads = THEMES[themeId()]!.beads ? beads?.drawBeads : undefined;
+  screen.render({ pack, mysterySet, steps, index, drawBeads });
 }
 
 function save() {
@@ -60,7 +73,7 @@ function back() {
 
 render();
 listenForKeys({ next, back });
-prefersDark.addEventListener('change', showTheme);
+prefersDark.addEventListener('change', () => void showTheme().then(render));
 
 // Left open overnight without starting: pick up the new day's mysteries.
 document.addEventListener('visibilitychange', () => {

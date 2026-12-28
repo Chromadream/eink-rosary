@@ -1,0 +1,16 @@
+.beads {
+  display: flex;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+}
+
+.beads i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+
+.beads i.filled {
+  background: var(--muted);
+}
