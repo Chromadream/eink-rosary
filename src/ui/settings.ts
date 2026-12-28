@@ -14,6 +14,7 @@ export interface SettingsModel {
 export interface SettingsActions {
   change: (patch: Partial<Settings>) => Promise<void>;
   restart: () => void;
+  closed: () => void;
 }
 
 export function openSettings(getModel: () => SettingsModel, actions: SettingsActions) {
@@ -77,7 +78,10 @@ export function openSettings(getModel: () => SettingsModel, actions: SettingsAct
   }
 
   draw();
-  dialog.addEventListener('close', () => dialog.remove());
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    actions.closed();
+  });
   document.body.append(dialog);
   dialog.showModal();
 }

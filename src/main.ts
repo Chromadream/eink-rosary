@@ -126,6 +126,7 @@ async function showSettings() {
   openSettings(() => ({ pack, settings, started }), {
     change: changeSettings,
     restart,
+    closed: () => {},
   });
 }
 
