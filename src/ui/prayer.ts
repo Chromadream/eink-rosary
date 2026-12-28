@@ -34,17 +34,20 @@ export function describeStep({ pack, mysterySet, steps, index, showText }: Praye
   }
 
   const prayer = pack.prayers[step.id];
+  let greeting: string | undefined;
   let context = ui[step.section === 'closing' ? 'closing' : 'opening'];
   if (step.section === 'decade') context = `${step.decade + 1}. ${mystery}`;
   else if (step.section === 'opening' && step.id === 'hailMary') {
-    context = pack.intentions[step.occurrence - 1] ?? context;
+    context = pack.intentions?.[step.occurrence - 1] ?? context;
+    greeting = pack.greetings?.[step.occurrence - 1];
   }
   const visible = step.id === 'hailMary' ? showText.hailMaryText : showText.prayerText;
+  const text = prayer?.text ?? '';
   return {
     context,
     title: prayer?.name ?? '',
     count: step.id === 'hailMary' ? `${step.occurrence} / ${step.total}` : '',
-    text: (visible && prayer?.text) || '',
+    text: visible ? (greeting ? `${greeting}\n${text}` : text) : '',
   };
 }
 

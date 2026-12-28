@@ -14,8 +14,10 @@ export interface LocalePack {
   /** Every prayer that `form` uses. */
   prayers: Partial<Record<PrayerId, Prayer>>;
   mysteries: Record<MysterySet, { name: string; titles: Five }>;
-  /** Intentions for the three opening Hail Marys. */
-  intentions: readonly [string, string, string];
+  /** Intentions for the three opening Hail Marys, shown above the title. */
+  intentions?: readonly [string, string, string];
+  /** Greetings that begin the text of the three opening Hail Marys. */
+  greetings?: readonly [string, string, string];
   ui: {
     appName: string;
     opening: string;
