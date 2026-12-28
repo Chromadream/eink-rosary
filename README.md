@@ -42,7 +42,8 @@ Every push to `main` is tested, then deployed to GitHub Pages at
 - `src/ui/`: screens. Settings and the bead indicator load on demand.
 
 The service worker caches all of these in the background, so switching works
-offline. A new version takes effect once the app has been fully closed.
+offline. The app looks for a new version when it is opened or
+returned to, and applies it on the start screen, never in the middle of a rosary.
 
 ### Add a language
 
