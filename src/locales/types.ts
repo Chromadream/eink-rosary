@@ -22,6 +22,8 @@ export interface LocalePack {
     closing: string;
     /** Shown before "1 / 5" when a mystery is announced. */
     mystery: string;
+    /** Begins the rosary from the start screen. */
+    start: string;
     back: string;
     next: string;
     finish: string;

@@ -159,6 +159,7 @@ Ya Allah, Putra-Mu yang tunggal telah memperoleh pahala penebusan bagi kami deng
     opening: 'Pembukaan',
     closing: 'Penutup',
     mystery: 'Peristiwa',
+    start: 'Mulai',
     back: 'Kembali',
     next: 'Lanjut',
     finish: 'Selesai',

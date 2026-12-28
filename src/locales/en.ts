@@ -164,6 +164,7 @@ O God, whose only begotten Son, by His life, death and resurrection, has purchas
     opening: 'Opening',
     closing: 'Closing',
     mystery: 'Mystery',
+    start: 'Start',
     back: 'Back',
     next: 'Next',
     finish: 'Finish',
