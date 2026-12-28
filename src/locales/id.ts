@@ -162,6 +162,13 @@ Ya Allah, Putra-Mu yang tunggal telah memperoleh pahala penebusan bagi kami deng
     back: 'Kembali',
     next: 'Lanjut',
     finish: 'Selesai',
+    settings: 'Pengaturan',
+    close: 'Tutup',
+    language: 'Bahasa',
+    theme: 'Tema',
+    themes: { auto: 'Ikuti perangkat', light: 'Terang', dark: 'Gelap', eink: 'E-ink' },
+    mysteries: 'Peristiwa',
+    restart: 'Mulai dari awal',
   },
 };
 

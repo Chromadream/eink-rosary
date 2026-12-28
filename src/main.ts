@@ -1,20 +1,20 @@
 import './ui/base.css';
-import { mysteriesFor } from './core/mysteries';
-import { buildSteps, indexOf } from './core/sequence';
-import { createStore } from './core/store';
+import { mysteriesFor, type MysterySet } from './core/mysteries';
+import { buildSteps, indexOf, translateIndex } from './core/sequence';
+import { createStore, type Settings } from './core/store';
 import { loadLocale, resolveLocale } from './locales';
 import { applyTheme, resolveTheme, THEMES } from './themes';
 import { listenForKeys } from './ui/keys';
 import { createPrayerScreen } from './ui/prayer';
 
 const store = createStore(() => localStorage);
-const settings = store.loadSettings();
-const progress = store.loadProgress();
-
-const localeId = resolveLocale(settings.locale, navigator.languages);
 const prefersDark = matchMedia('(prefers-color-scheme: dark)');
-const themeId = () => resolveTheme(settings.theme, prefersDark.matches);
+
+let settings = store.loadSettings();
+let localeId = resolveLocale(settings.locale, navigator.languages);
 let beads: typeof import('./ui/beads') | undefined;
+
+const themeId = () => resolveTheme(settings.theme, prefersDark.matches);
 
 async function showTheme() {
   const id = themeId();
@@ -26,15 +26,20 @@ async function showTheme() {
   beads ??= module;
 }
 
-const [pack] = await Promise.all([loadLocale(localeId), showTheme()]);
-const steps = buildSteps(pack.form);
+let [pack] = await Promise.all([loadLocale(localeId), showTheme()]);
+let steps = buildSteps(pack.form);
 
+const progress = store.loadProgress();
 let mysterySet = progress?.mysterySet ?? mysteriesFor(new Date());
 let index = progress ? Math.max(0, indexOf(steps, progress.position)) : 0;
-/** Until the first step is taken, the mysteries follow the calendar. */
+/** Until the user moves or picks mysteries, the mysteries follow the calendar. */
 let started = progress !== null;
 
-const screen = createPrayerScreen(document.querySelector<HTMLElement>('#app')!, { next, back });
+const screen = createPrayerScreen(document.querySelector<HTMLElement>('#app')!, {
+  next,
+  back,
+  settings: () => void showSettings(),
+});
 
 function render() {
   document.documentElement.lang = localeId;
@@ -43,23 +48,23 @@ function render() {
   screen.render({ pack, mysterySet, steps, index, drawBeads });
 }
 
-function save() {
+/** Saves and shows the current place. */
+function update() {
   store.saveProgress(started ? { mysterySet, position: steps[index]! } : null);
+  render();
 }
 
 function goTo(target: number) {
   started = true;
   index = target;
-  save();
-  render();
+  update();
 }
 
 function restart() {
   started = false;
   index = 0;
   mysterySet = mysteriesFor(new Date());
-  save();
-  render();
+  update();
 }
 
 function next() {
@@ -69,6 +74,44 @@ function next() {
 
 function back() {
   if (index > 0) goTo(index - 1);
+}
+
+function chooseMysteries(set: MysterySet) {
+  mysterySet = set;
+  goTo(index);
+}
+
+async function changeLocale(id: string) {
+  const newPack = await loadLocale(id);
+  const newSteps = buildSteps(newPack.form);
+  index = translateIndex(steps, index, newSteps);
+  pack = newPack;
+  steps = newSteps;
+  localeId = id;
+}
+
+async function changeSettings(patch: Partial<Settings>) {
+  if (patch.locale) {
+    try {
+      await changeLocale(patch.locale);
+    } catch {
+      // Offline before this language was cached: stay with the current one.
+      return;
+    }
+  }
+  settings = { ...settings, ...patch };
+  store.saveSettings(settings);
+  if (patch.theme) await showTheme();
+  update();
+}
+
+async function showSettings() {
+  const { openSettings } = await import('./ui/settings');
+  openSettings(() => ({ pack, localeId, settings, mysterySet }), {
+    change: changeSettings,
+    chooseMysteries,
+    restart,
+  });
 }
 
 render();

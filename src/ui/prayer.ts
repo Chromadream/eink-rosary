@@ -18,6 +18,10 @@ export interface PrayerActions {
   back: () => void;
 }
 
+export interface ScreenActions extends PrayerActions {
+  settings: () => void;
+}
+
 /** What to show for a step, as plain strings. */
 export function describeStep({ pack, mysterySet, steps, index }: PrayerView) {
   const step = steps[index]!;
@@ -48,7 +52,7 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: strin
   return node;
 }
 
-export function createPrayerScreen(root: HTMLElement, actions: PrayerActions) {
+export function createPrayerScreen(root: HTMLElement, actions: ScreenActions) {
   const set = element('p', 'set');
   const context = element('p', 'context');
   const title = element('h1', 'title');
@@ -59,8 +63,10 @@ export function createPrayerScreen(root: HTMLElement, actions: PrayerActions) {
   const back = element('button', 'back');
   const next = element('button', 'next');
 
+  const settings = element('button', 'open-settings');
+
   const header = document.createElement('header');
-  header.append(set);
+  header.append(set, settings);
   const prayer = element('main', 'prayer');
   prayer.setAttribute('aria-live', 'polite');
   prayer.append(context, title, count, beads, text);
@@ -71,6 +77,7 @@ export function createPrayerScreen(root: HTMLElement, actions: PrayerActions) {
 
   back.addEventListener('click', actions.back);
   next.addEventListener('click', actions.next);
+  settings.addEventListener('click', actions.settings);
   // The whole prayer area is a shortcut for the Next button.
   prayer.addEventListener('click', () => {
     if (getSelection()?.isCollapsed ?? true) actions.next();
@@ -92,6 +99,7 @@ export function createPrayerScreen(root: HTMLElement, actions: PrayerActions) {
       setText(text, shown.text);
       if (view.drawBeads) view.drawBeads(beads, beadProgress(steps, index));
       else beads.hidden = true;
+      settings.textContent = pack.ui.settings;
       back.textContent = pack.ui.back;
       back.disabled = index === 0;
       next.textContent = index === steps.length - 1 ? pack.ui.finish : pack.ui.next;

@@ -167,6 +167,13 @@ O God, whose only begotten Son, by His life, death and resurrection, has purchas
     back: 'Back',
     next: 'Next',
     finish: 'Finish',
+    settings: 'Settings',
+    close: 'Close',
+    language: 'Language',
+    theme: 'Theme',
+    themes: { auto: 'Match device', light: 'Light', dark: 'Dark', eink: 'E-ink' },
+    mysteries: 'Mysteries',
+    restart: 'Start again',
   },
 };
 

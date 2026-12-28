@@ -25,5 +25,13 @@ export interface LocalePack {
     back: string;
     next: string;
     finish: string;
+    settings: string;
+    close: string;
+    language: string;
+    theme: string;
+    /** Theme names by id. A theme missing here shows its own default label. */
+    themes: Readonly<Record<string, string>>;
+    mysteries: string;
+    restart: string;
   };
 }
