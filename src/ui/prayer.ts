@@ -1,0 +1,96 @@
+import type { MysterySet } from '../core/mysteries';
+import { DECADES } from '../core/sequence';
+import type { Step } from '../core/types';
+import type { LocalePack } from '../locales/types';
+
+export interface PrayerView {
+  pack: LocalePack;
+  mysterySet: MysterySet;
+  steps: readonly Step[];
+  index: number;
+}
+
+export interface PrayerActions {
+  next: () => void;
+  back: () => void;
+}
+
+/** What to show for a step, as plain strings. */
+export function describeStep({ pack, mysterySet, steps, index }: PrayerView) {
+  const step = steps[index]!;
+  const { ui } = pack;
+  const mystery = pack.mysteries[mysterySet].titles[step.decade]!;
+
+  if (step.id === 'mystery') {
+    return { context: `${ui.mystery} ${step.decade + 1} / ${DECADES}`, title: mystery };
+  }
+
+  const prayer = pack.prayers[step.id];
+  let context = ui[step.section === 'closing' ? 'closing' : 'opening'];
+  if (step.section === 'decade') context = `${step.decade + 1}. ${mystery}`;
+  else if (step.section === 'opening' && step.id === 'hailMary') {
+    context = pack.intentions[step.occurrence - 1] ?? context;
+  }
+  return {
+    context,
+    title: prayer?.name ?? '',
+    count: step.id === 'hailMary' ? `${step.occurrence} / ${step.total}` : '',
+    text: prayer?.text ?? '',
+  };
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string) {
+  const node = document.createElement(tag);
+  node.className = className;
+  return node;
+}
+
+export function createPrayerScreen(root: HTMLElement, actions: PrayerActions) {
+  const set = element('p', 'set');
+  const context = element('p', 'context');
+  const title = element('h1', 'title');
+  const count = element('p', 'count');
+  const text = element('p', 'text');
+  const back = element('button', 'back');
+  const next = element('button', 'next');
+
+  const header = document.createElement('header');
+  header.append(set);
+  const prayer = element('main', 'prayer');
+  prayer.setAttribute('aria-live', 'polite');
+  prayer.append(context, title, count, text);
+  const footer = document.createElement('footer');
+  footer.append(back, next);
+  const screen = element('div', 'screen');
+  screen.append(header, prayer, footer);
+
+  back.addEventListener('click', actions.back);
+  next.addEventListener('click', actions.next);
+  // The whole prayer area is a shortcut for the Next button.
+  prayer.addEventListener('click', () => {
+    if (getSelection()?.isCollapsed ?? true) actions.next();
+  });
+
+  const setText = (node: HTMLElement, value = '') => {
+    node.textContent = value;
+    node.hidden = value === '';
+  };
+
+  return {
+    render(view: PrayerView) {
+      const { pack, mysterySet, steps, index } = view;
+      const shown = describeStep(view);
+      setText(set, pack.mysteries[mysterySet].name);
+      setText(context, shown.context);
+      setText(title, shown.title);
+      setText(count, shown.count);
+      setText(text, shown.text);
+      back.textContent = pack.ui.back;
+      back.disabled = index === 0;
+      next.textContent = index === steps.length - 1 ? pack.ui.finish : pack.ui.next;
+      prayer.scrollTop = 0;
+      // Attached on first render, so an empty screen is never drawn.
+      if (!screen.isConnected) root.replaceChildren(screen);
+    },
+  };
+}

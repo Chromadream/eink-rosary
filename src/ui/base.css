@@ -1,0 +1,99 @@
+/* Layout only. Themes set the variables; the fallbacks keep the app readable
+   if a theme file cannot be loaded. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg, #fff);
+  color: var(--fg, #000);
+  font: var(--weight, 400) var(--size, 1.25rem) / 1.5 Georgia, 'Noto Serif', serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: var(--border, 1px solid currentColor);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  visibility: hidden;
+}
+
+:focus-visible {
+  outline: 3px solid var(--fg, #000);
+  outline-offset: 2px;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+
+.screen header,
+.screen footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 48px;
+}
+
+.set,
+.context,
+.count {
+  margin: 0;
+  color: var(--muted, inherit);
+  font-size: 0.85em;
+}
+
+.prayer {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.prayer h1 {
+  margin: 0.25rem 0;
+  font-size: 1.5em;
+  line-height: 1.25;
+}
+
+.text {
+  margin: 1.25rem 0 0;
+  white-space: pre-line;
+}
+
+footer .next {
+  flex: 1;
+}
+
+[hidden] {
+  display: none !important;
+}
